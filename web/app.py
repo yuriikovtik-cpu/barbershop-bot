@@ -188,3 +188,25 @@ async def api_book(payload: WebBookingRequest, session: AsyncSession = Depends(g
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+from fastapi.responses import PlainTextResponse, Response
+
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+async def robots():
+    return (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Sitemap: https://fangbarbershop.pp.ua/sitemap.xml\n"
+    )
+
+
+@app.get("/sitemap.xml")
+async def sitemap():
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://fangbarbershop.pp.ua/</loc>
+  </url>
+</urlset>"""
+    return Response(content=xml, media_type="application/xml")
