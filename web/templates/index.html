@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barbershop — Онлайн-запис</title>
+  <style>
+    :root {
+      --bg: #0f1014;
+      --surface: #171920;
+      --surface-2: #1f222b;
+      --border: #2c3140;
+      --gold: #d4a853;
+      --gold-hover: #e4bc6e;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b1e28 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 16, 20, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 0;
+    }
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .nav-links { display: flex; gap: 20px; align-items: center; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .btn-tg {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text) !important;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 500;
+    }
+    .btn-tg:hover { border-color: var(--gold); }
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.5vw, 3.3rem);
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .hero p {
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 28px;
+      font-size: 1.05rem;
+    }
+    .btn-primary {
+      display: inline-block;
+      background: var(--gold);
+      color: #111;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 26px;
+      font-size: 1rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-primary:hover { background: var(--gold-hover); transform: translateY(-1px); }
+    section { padding: 48px 0; }
+    h2 {
+      font-size: 1.7rem;
+      margin-bottom: 8px;
+    }
+    .section-sub { color: var(--muted); margin-bottom: 24px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
+    .card-meta { color: var(--muted); font-size: 0.9rem; }
+    .price {
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 1.25rem;
+      margin-top: 12px;
+    }
+    .booking-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    select, input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    select:focus, input:focus { outline: none; border-color: var(--gold); }
+    .slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 10px 0 20px;
+    }
+    .slot-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 15px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.15s;
+    }
+    .slot-btn:hover { border-color: var(--gold); }
+    .slot-btn.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #111;
+      font-weight: 700;
+    }
+    .status {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      display: none;
+      font-size: 0.95rem;
+    }
+    .status.ok { display: block; background: rgba(34, 197, 94, 0.12); border: 1px solid var(--ok); color: #86efac; }
+    .status.err { display: block; background: rgba(239, 68, 68, 0.12); border: 1px solid var(--err); color: #fca5a5; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      margin-top: 40px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    .empty { color: var(--muted); font-style: italic; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">Barbershop</div>
+      <nav class="nav-links">
+        <a href="#services">Послуги</a>
+        <a href="#masters">Майстри</a>
+        <a href="#booking">Онлайн-запис</a>
+        <a class="btn-tg" href="https://t.me/fangBarbershop_bot" target="_blank" rel="noopener">Telegram-бот</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Стиль, точність і швидкий онлайн-запис</h1>
+      <p>Обирай майстра, послугу та зручний час на сайті або в Telegram-боті — усі записи одразу синхронізуються в одній базі даних PostgreSQL.</p>
+      <a class="btn-primary" href="#booking">Записатися онлайн</a>
+    </section>
+
+    <section id="services">
+      <h2>Послуги</h2>
+      <p class="section-sub">Дані підвантажуються напряму з бази даних (оновлення в адмінці бота одразу з'являються тут).</p>
+      {% if services %}
+      <div class="grid">
+        {% for s in services %}
+        <div class="card">
+          <div class="card-title">{{ s.name }}</div>
+          <div class="card-meta">Тривалість: {{ s.duration }} хв</div>
+          <div class="price">{{ s.price }} грн</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="empty">Послуг поки немає.</p>
+      {% endif %}
+    </section>
+
+    <section id="masters">
+      <h2>Майстри</h2>
+      <p class="section-sub">Актуальна команда барберів із бази даних.</p>
+      {% if masters %}
+      <div class="grid">
+        {% for m in masters %}
+        <div class="card">
+          <div class="card-title">{{ m.name }}</div>
+          <div class="card-meta">{{ m.description or "Досвідчений барбер." }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="empty">Майстрів ще не додано. Додайте майстра в адмін-панелі Telegram-бота.</p>
+      {% endif %}
+    </section>
+
+    <section id="booking">
+      <h2>Онлайн-запис</h2>
+      <p class="section-sub">Після підтвердження запис миттєво потрапляє в базу й надсилає сповіщення майстру та адміну в Telegram.</p>
+      <div class="booking-box">
+        {% if masters and services %}
+        <form id="bookingForm">
+          <div class="form-grid">
+            <div>
+              <label for="master">Майстер</label>
+              <select id="master" required>
+                {% for m in masters %}
+                <option value="{{ m.id }}">{{ m.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="service">Послуга</label>
+              <select id="service" required>
+                {% for s in services %}
+                <option value="{{ s.id }}">{{ s.name }} ({{ s.price }} грн · {{ s.duration }} хв)</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="date">Дата</label>
+              <select id="date" required>
+                {% for d in dates %}
+                <option value="{{ d.value }}">{{ d.label }} ({{ d.value }})</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <label>Вільний час</label>
+          <div id="slotsContainer" class="slots"></div>
+          <input type="hidden" id="selectedTime" required />
+
+          <div class="form-grid">
+            <div>
+              <label for="clientName">Ваше ім'я</label>
+              <input id="clientName" type="text" placeholder="Іван" minlength="2" required />
+            </div>
+            <div>
+              <label for="clientPhone">Номер телефону</label>
+              <input id="clientPhone" type="tel" placeholder="+380991234567" minlength="9" required />
+            </div>
+          </div>
+
+          <button class="btn-primary" type="submit" id="submitBtn">Підтвердити запис</button>
+          <div id="statusBox" class="status"></div>
+        </form>
+        {% else %}
+        <p class="empty">Для онлайн-запису потрібен хоча б один активний майстер і одна послуга в базі даних.</p>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      м. Івано-Франківськ, вул. Чорновола, 15 · +38 (099) 123-45-67 ·
+      <a href="https://t.me/fangBarbershop_bot" style="color: var(--gold); text-decoration: none;">@fangBarbershop_bot</a>
+    </div>
+  </footer>
+
+  <script>
+    const masterEl = document.getElementById("master");
+    const serviceEl = document.getElementById("service");
+    const dateEl = document.getElementById("date");
+    const slotsEl = document.getElementById("slotsContainer");
+    const selectedTimeEl = document.getElementById("selectedTime");
+    const statusBox = document.getElementById("statusBox");
+    const form = document.getElementById("bookingForm");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function showStatus(msg, isOk) {
+      statusBox.textContent = msg;
+      statusBox.className = "status " + (isOk ? "ok" : "err");
+    }
+
+    async function loadSlots() {
+      if (!slotsEl) return;
+      selectedTimeEl.value = "";
+      slotsEl.innerHTML = "<span class='empty'>Завантаження вільного часу...</span>";
+      const params = new URLSearchParams({
+        master_id: masterEl.value,
+        service_id: serviceEl.value,
+        date: dateEl.value,
+      });
+      try {
+        const res = await fetch(`/api/slots?${params.toString()}`);
+        const data = await res.json();
+        slotsEl.innerHTML = "";
+        if (!data.slots || !data.slots.length) {
+          slotsEl.innerHTML = "<span class='empty'>На цей день вільних вікон немає.</span>";
+          return;
+        }
+        data.slots.forEach((slot) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "slot-btn";
+          btn.textContent = slot;
+          btn.onclick = () => {
+            document.querySelectorAll(".slot-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            selectedTimeEl.value = slot;
+          };
+          slotsEl.appendChild(btn);
+        });
+      } catch (e) {
+        slotsEl.innerHTML = "<span class='empty'>Помилка завантаження слотів.</span>";
+      }
+    }
+
+    if (form) {
+      [masterEl, serviceEl, dateEl].forEach((el) => el.addEventListener("change", loadSlots));
+      loadSlots();
+
+      form.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        if (!selectedTimeEl.value) {
+          showStatus("Будь ласка, оберіть вільний час.", false);
+          return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Створюємо запис...";
+        try {
+          const res = await fetch("/api/book", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              master_id: Number(masterEl.value),
+              service_id: Number(serviceEl.value),
+              date: dateEl.value,
+              time: selectedTimeEl.value,
+              name: document.getElementById("clientName").value,
+              phone: document.getElementById("clientPhone").value,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showStatus(data.detail || "Не вдалося створити запис.", false);
+          } else {
+            showStatus(`Готово! Запис #${data.appointment_id}: ${data.service} до ${data.master} (${data.datetime}).`, true);
+            await loadSlots();
+          }
+        } catch (e) {
+          showStatus("Помилка з'єднання з сервером.", false);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Підтвердити запис";
+        }
+      });
+    }
+  </script>
+</body>
+</html>

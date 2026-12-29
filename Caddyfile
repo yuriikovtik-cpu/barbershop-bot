@@ -1,0 +1,3 @@
+fangbarbershop.pp.ua, www.fangbarbershop.pp.ua {
+    reverse_proxy web:8000
+}
