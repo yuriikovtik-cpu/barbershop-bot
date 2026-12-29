@@ -27,13 +27,9 @@ async def set_bot_commands(bot: Bot) -> None:
         [
             BotCommand(command="start", description="Головне меню"),
             BotCommand(command="help", description="Контакти та довідка"),
-            BotCommand(command="cancel", description="Скасувати поточну дію"),
-            BotCommand(command="barber", description="Кабінет барбера"),
-            BotCommand(command="admin", description="Панель адміністратора"),
+            BotCommand(command="cancel", description="Скасувати поточну дію")
         ]
     )
-
-
 async def main():
     token = os.getenv("BOT_TOKEN")
     if not token:
