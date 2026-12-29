@@ -80,7 +80,7 @@ async def _notify_telegram(chat_ids: list[int], text: str) -> None:
                 logger.warning("Failed to send Telegram alert to %s: %s", cid, exc)
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def index(request: Request, session: AsyncSession = Depends(get_session)):
     masters = await get_active_masters(session)
     services = [s for s in await get_all_services(session) if s.id != BLOCK_SERVICE_ID]
